@@ -1,6 +1,6 @@
 +++
 date = '2026-12-17T12:33:10-05:00'
-draft = true
+draft = false
 title = 'Vibe Coding a Native macOS and iOS App From One Shared SwiftUI Codebase'
 tags = ['swiftui', 'macos', 'ios', 'vibe-coding', 'opencode', 'deepseek']
 
