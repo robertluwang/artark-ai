@@ -72,6 +72,26 @@ So if you are an individual developer reading old blog posts about `gemini`, che
 
 The table makes the naming problem obvious. Both tools put Gemini in your terminal. Only one of them wants to be your coding agent.
 
+## Which account gets you what
+
+The account question trips people up because free, paid, and Google AI Pro are not three rungs of one ladder. They belong to different billing systems, and each tool listens to a different one.
+
+| Account | `gemini-api` | `gemini` | Antigravity CLI (`agy`) |
+|---|---|---|---|
+| Free Google account, free API key | Yes, free-tier models within rate limits | No, Google sign-in ended June 18, 2026 | Yes, $0 plan with a weekly quota |
+| Paid API key, billing enabled | Yes, full access, billed per token | Yes, legacy paid API or Vertex route | Can bill to your own API key |
+| Google AI Pro, $19.99 a month in the US | No direct access, see the credits below | No, moved to Antigravity | Yes, higher quota, refreshed every five hours up to a weekly limit |
+
+Start with free. A free API key from Google AI Studio works with `gemini-api` right away, no card needed, but only on the free-tier models and within their rate limits. The README is specific about this: on the free tier you pass `-m gemini-4-hydrogen` yourself, because the default model and the image, video, and music commands require a paid key. So the free route is fine for text calls and file analysis, and it stops where the media generation starts. One more free-tier term worth knowing: on unpaid use, Google may use your prompts and responses to improve its products. On the paid tier it does not.
+
+A paid API key means billing is enabled on the Google Cloud project behind the key. That unlocks the default model, the media commands, and higher rate limits for `gemini-api`, all billed per token or per generated asset. The same paid key is also one of the remaining ways to run `gemini` as an individual, since the README keeps legacy paid API and Vertex keys working. New prepaid accounts generally start with a $5 minimum top-up, and when the balance hits zero, the keys stop until you add more.
+
+Google AI Pro is the confusing one. The subscription buys you Google's own products: the Gemini app, higher AI Studio web limits, and Antigravity with a much larger quota than the free plan. It does not turn into an API key, and it does not raise your API rate limits. Direct API use is billed and managed separately, so `gemini-api` still wants a key from AI Studio, and signing in to `gemini` with a Pro account gets you nowhere since the June 2026 cutoff.
+
+There is one bridge between the two worlds. Google AI Pro includes $10 a month in Google Cloud credits through the Google Developer Program, and those credits can pay for Gemini API usage. They are not automatic. You claim them in AI Studio, attach them to a billing account, and a prepaid account still needs that first $5 balance before the credits activate. Each month's grant lasts 12 months. So a Pro subscriber who wants `gemini-api` ends up with both: the subscription for Antigravity, and a paid API key partly funded by the monthly credit.
+
+The practical summary is short. Free account: Antigravity CLI for talking to an agent, free-tier `gemini-api` for text calls from your own agent. Paid API key: everything `gemini-api` can do, plus `gemini` if you still want it, billed by usage. Google AI Pro: Antigravity at a higher quota, and $10 a month toward the API key you still have to set up yourself.
+
 ## Why people are excited about the small one
 
 The interesting reaction I saw to `gemini-api` was not "finally, another agent." It was relief at not having to switch. If your day already runs inside Antigravity or Claude Code, leaving that session to open a different app for one image, one long PDF, or one research task costs you the context you built up. A shell command costs almost nothing. The host agent stays in charge, Gemini handles the one job it was called for, and the result comes back as a file path or an ID.
