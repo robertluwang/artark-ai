@@ -1,6 +1,6 @@
 +++
 date = '2026-12-18T12:03:36-05:00'
-draft = true
+draft = false
 title = 'gemini-api Is Not Gemini CLI'
 tags = ['gemini', 'cli', 'ai-agents', 'google']
 
