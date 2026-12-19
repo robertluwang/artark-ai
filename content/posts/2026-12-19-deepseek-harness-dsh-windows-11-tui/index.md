@@ -1,6 +1,6 @@
 +++
 date = '2026-12-19T12:15:31-05:00'
-draft = true
+draft = false
 title = 'DeepSeek Harness on Windows 11: Desktop App, Free Model, and a Working TUI'
 tags = ['deepseek', 'windows', 'openrouter', 'ai-agents', 'free-models']
 
