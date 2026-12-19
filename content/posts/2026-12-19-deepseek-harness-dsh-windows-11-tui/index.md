@@ -1,0 +1,113 @@
++++
+date = '2026-12-19T12:15:31-05:00'
+draft = true
+title = 'DeepSeek Harness on Windows 11: Desktop App, Free Model, and a Working TUI'
+tags = ['deepseek', 'windows', 'openrouter', 'ai-agents', 'free-models']
+
+[params.cover]
+  image = "banner.png"
+  alt = "DeepSeek Harness on Windows 11: Desktop App, Free Model, and a Working TUI"
+  relative = true
++++
+
+Two days ago I wrote up [installing DeepSeek Harness on macOS 13](https://robertluwang.github.io/artark-ai/posts/2026-12-17-deepseek-harness-dsh-macos-13-free/) and running it for free. Windows 11 turned out to be a different puzzle. The desktop app itself is the easy part. The hard part is the interactive terminal UI, the TUI, because the launcher the desktop app installs cannot give a terminal program the one thing it needs most: a real console. This post is the setup that works on my machine, with DSH `0.3.0-rc.4`, a free model through OpenRouter, keyless web search, and a `dsh-tui` command I can run from any project folder. It also avoids installing a system-wide Node.js, which matters to me. Everything below reuses the runtime DSH already ships.
+
+## Why the obvious launcher fails
+
+The default `dsh.cmd` installed by the Windows desktop app invokes `DeepSeek Harness.exe` with `ELECTRON_RUN_AS_NODE=1`. That trick works fine for plain CLI commands. The problem is that `DeepSeek Harness.exe` is a Windows GUI binary, built for the `/SUBSYSTEM:WINDOWS` subsystem, so it has no console attached. Inside it, `stdin.isTTY` and `stdout.isTTY` are both `undefined`, and a TUI that checks for an interactive terminal gives up with a `no-interactive-tty` error. No flag fixes that. The binary is simply the wrong shape for the job.
+
+The fix is a second, console-native copy of the CLI. I install the `@deepseek-ai/dsh` package into a local folder, `%USERPROFILE%\.dsh-cli`, and run it with the console `node.exe` that DSH bundles inside its own installation. That `node.exe` is a normal console program, so the TUI gets a real TTY and starts properly.
+
+That leaves me with two `dsh` commands, and keeping them straight is most of the battle. The original desktop `dsh.cmd`, under `runtime\cli\bin`, is the one to use for `dsh plugin` commands, because it already wires up DSH's internal `pnpm` shim. The console-native copy in `.dsh-cli` is the one that launches the interactive TUI with `--profile pi-tui`. Plugins go through the first, the terminal session runs on the second, and neither one needs a separate Node.js install on the machine.
+
+One more thing to know before touching settings. On `0.3.0-rc.4`, providers, credentials, and web search settings live in a database under `C:\Users\<user>\.dsh\storages\`, not in a `settings.yaml` file. So configuration happens inside the UI: Settings in the desktop or web app, and `/settings` plus `/model` inside the TUI. If you go hunting for a YAML file to edit, you will not find the one you want.
+
+## Part 1: The desktop and web app, on a free model
+
+By default, DSH's `web_search` tool uses DeepSeek's native search backend, and that backend fails when the model comes from OpenRouter. So the first step is a search plugin in the `web` profile. Run this in CMD or Tabby:
+
+```cmd
+dsh plugin --profile web add dsh-web-search-plugin
+```
+
+If you want to confirm it landed, `dsh plugin --profile web why dsh-web-search-plugin` shows why the package is in the profile.
+
+Then restart the DSH desktop app, or `dsh web` if you run the web UI. Open Settings, then Models, and add OpenRouter with your `sk-or-v1-...` API key. Add the free router model slug `openrouter/free` and set it as the default. That slug routes to whatever free model OpenRouter currently offers, so the setup survives changes in the free catalog without me editing model names every few weeks.
+
+Next, open Settings, then Web search. Set the web search provider to Tavily, keyless, which needs no API key at all. Set the web fetch provider to local fetch, and click Save. At that point the desktop app is complete: free model, free search, nothing billed. The rest of this post is about getting the same thing in a terminal.
+
+## Part 2: A console-native CLI from the bundled runtime
+
+DSH already carries a console `node.exe` and a `pnpm.cjs` inside its installation folder, under `resources\runtime\primary-runtime\dependencies`. I use those two files to install the CLI package into my user profile. No global Node, no global npm, nothing added to the system beyond one folder I can delete later.
+
+Create the folder and install `@deepseek-ai/dsh` into it:
+
+```cmd
+mkdir "%USERPROFILE%\.dsh-cli"
+
+"%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\primary-runtime\dependencies\node\bin\node.exe" "%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\primary-runtime\dependencies\pnpm\bin\pnpm.cjs" add --dir "%USERPROFILE%\.dsh-cli" @deepseek-ai/dsh
+```
+
+Those paths are long and ugly, and I copy them rather than type them. That is the honest state of reusing a bundled runtime. The payoff is that the version of Node running my CLI is the one DSH itself was built and tested with.
+
+The install is not quite done, because a few packages need their native build scripts approved, `node-pty` and the subprocess support among them. Run the approval step with the same bundled pair:
+
+```cmd
+"%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\primary-runtime\dependencies\node\bin\node.exe" "%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\primary-runtime\dependencies\pnpm\bin\pnpm.cjs" --dir "%USERPROFILE%\.dsh-cli" approve-builds
+```
+
+Press Space to select all four listed packages, `@deepseek-ai/dsh-subprocess-local`, `koffi`, `node-pty`, and `protobufjs`, then Enter, then confirm with `y`. Skipping this step leaves you with a CLI that starts and then fails the first time it tries to spawn a subprocess, which is a worse afternoon than approving four builds up front.
+
+## Part 3: The TUI profile and a launcher
+
+Version matching matters here. On DSH `0.3.0-rc.4` I use `@xmoon76/dsh-pi-tui@0.7.0`. The other TUI package, `@deepseek-harness-tui/dsh-tui@0.21.3`, only targets up to `0.3.0-rc.2`, so installing it against rc.4 is asking for a mismatch. Pin the version in the command and upgrade deliberately later.
+
+Install the TUI and the search plugin into the `pi-tui` profile, using the original desktop `dsh` command so DSH's internal `pnpm` handles the profile setup:
+
+```cmd
+dsh plugin --profile pi-tui add @xmoon76/dsh-pi-tui@0.7.0
+dsh plugin --profile pi-tui add dsh-web-search-plugin
+```
+
+Note that the search plugin goes into each profile separately. The `web` profile got it in Part 1, and `pi-tui` needs its own copy. Profiles are isolated on purpose, and this is where that isolation shows up as a second install command.
+
+Now the launcher. I create a small `dsh-tui.cmd` wrapper inside DSH's existing `cli\bin` folder, which is already on my Windows `PATH`, so the TUI starts from any directory with full TTY support:
+
+```cmd
+(
+echo @echo off
+echo set "PATH=%%LOCALAPPDATA%%\Programs\DeepSeek Harness\resources\runtime\primary-runtime\dependencies\node\bin;%%PATH%%"
+echo "%%USERPROFILE%%\.dsh-cli\node_modules\.bin\dsh.cmd" --profile pi-tui %%*
+) > "%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh-tui.cmd"
+```
+
+The wrapper does two things. It puts the bundled `node\bin` folder at the front of `PATH` for that session, so the console-native `dsh.cmd` finds the right `node.exe`. Then it hands off to the `.dsh-cli` copy with `--profile pi-tui` and forwards whatever arguments I typed. The doubled percent signs are how CMD writes a literal `%` into the file instead of expanding the variable on the spot, so the paths resolve fresh each time the launcher runs.
+
+With that in place, daily use is short. I `cd` into a project folder and run:
+
+```cmd
+dsh-tui
+```
+
+Inside the TUI prompt, `/settings` is where the provider and search configuration lives. I add the OpenRouter provider and API key there, then under Web search I select Tavily keyless and local fetch, the same pairing as the desktop app. Then `/model`, singular, and I select `openrouter/free`. That is the whole configuration, and it lives in the database-backed settings, so there is no file to keep in sync by hand.
+
+## The cheat sheet I actually use
+
+| Task | Command |
+| :--- | :--- |
+| Start the interactive TUI from any project folder | `dsh-tui` |
+| Switch model inside the TUI | `/model` |
+| Change providers or search inside the TUI | `/settings` |
+| Install a plugin into the TUI profile | `dsh plugin --profile pi-tui add <plugin-name>` |
+| Install a plugin into the web profile | `dsh plugin --profile web add <plugin-name>` |
+| Clean up an unused profile | `rmdir /s /q "%USERPROFILE%\.dsh\profiles\dsh-tui"` |
+
+The cleanup row is worth a word. While sorting out the TUI I created a `dsh-tui` profile that I no longer use, and removing the folder is the whole uninstall for it. The same logic applies to the console CLI itself: deleting `%USERPROFILE%\.dsh-cli` and the `dsh-tui.cmd` wrapper takes the machine back to a plain desktop install, with no system Node left behind to explain.
+
+## What to watch when versions move
+
+This setup is pinned to a release candidate, and I treat it that way. The TUI package version has to match the DSH version, the search plugin has to be installed per profile, and the settings live in a database rather than a file I can diff. When DSH moves past `0.3.0-rc.4`, the first things I will recheck are whether `@xmoon76/dsh-pi-tui` still matches, whether the bundled runtime paths changed, and whether the desktop launcher has learned to allocate a console on its own. If that last one ever happens, the `.dsh-cli` folder and the wrapper can both go, and I will not miss them.
+
+Until then, the split works. The desktop app handles the GUI side, `dsh-tui` gives me the same agent in a terminal inside whatever project I am working on, and both run on `openrouter/free` with keyless Tavily search. Two launchers, one free model, zero API credits, and no system-wide Node install to maintain. For a Windows setup, I will take that trade.
+
+[![Buy Me A Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://buymeacoffee.com/robertluwang)
