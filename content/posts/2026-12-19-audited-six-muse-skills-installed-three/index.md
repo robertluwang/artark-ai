@@ -1,6 +1,6 @@
 +++
 date = '2026-12-19T07:32:25-05:00'
-draft = true
+draft = false
 title = 'I Audited Six Muse Skills and Installed Three'
 tags = ['muse', 'skills', 'security', 'twitter']
 
