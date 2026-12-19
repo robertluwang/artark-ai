@@ -1,6 +1,6 @@
 +++
 date = '2026-12-19T18:12:41-05:00'
-draft = true
+draft = false
 title = 'Three.js Inside Muse: 16x Faster Turntables, Honestly Stylized'
 tags = ['threejs', 'muse', 'video', '3d']
 
