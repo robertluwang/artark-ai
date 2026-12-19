@@ -1,6 +1,6 @@
 +++
 date = '2026-12-19T16:33:32-05:00'
-draft = true
+draft = false
 title = 'I Rejected Two 1 MB 3D Engines and Installed Blender Instead'
 tags = ['blender', 'muse', 'skills', '3d']
 
