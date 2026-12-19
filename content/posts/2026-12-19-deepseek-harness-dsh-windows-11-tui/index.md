@@ -71,17 +71,21 @@ dsh plugin --profile pi-tui add dsh-web-search-plugin
 
 Note that the search plugin goes into each profile separately. The `web` profile got it in Part 1, and `pi-tui` needs its own copy. Profiles are isolated on purpose, and this is where that isolation shows up as a second install command.
 
-Now the launcher. I create a small `dsh-tui.cmd` wrapper inside DSH's existing `cli\bin` folder, which is already on my Windows `PATH`, so the TUI starts from any directory with full TTY support:
+Now the launcher. I create a small `dsh-tui.cmd` wrapper inside DSH's existing `cli\bin` folder, which is already on my Windows `PATH`, so no extra `PATH` edit is needed and the TUI starts from any directory with full TTY support. I write the file with PowerShell `Set-Content` rather than CMD `echo` lines, because `Set-Content` writes the `%` environment variables into the file cleanly instead of letting CMD expand or mangle them while the file is being created:
 
 ```cmd
-(
-echo @echo off
-echo set "PATH=%%LOCALAPPDATA%%\Programs\DeepSeek Harness\resources\runtime\primary-runtime\dependencies\node\bin;%%PATH%%"
-echo "%%USERPROFILE%%\.dsh-cli\node_modules\.bin\dsh.cmd" --profile pi-tui %%*
-) > "%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh-tui.cmd"
+powershell -NoProfile -Command "Set-Content -Path \"$env:LOCALAPPDATA\Programs\DeepSeek Harness\resources\runtime\cli\bin\dsh-tui.cmd\" -Value '@echo off','set \"PATH=%LOCALAPPDATA%\Programs\DeepSeek Harness\resources\runtime\primary-runtime\dependencies\node\bin;%PATH%\"','\"%USERPROFILE%\.dsh-cli\node_modules\.bin\dsh.cmd\" --profile pi-tui %*'"
 ```
 
-The wrapper does two things. It puts the bundled `node\bin` folder at the front of `PATH` for that session, so the console-native `dsh.cmd` finds the right `node.exe`. Then it hands off to the `.dsh-cli` copy with `--profile pi-tui` and forwards whatever arguments I typed. The doubled percent signs are how CMD writes a literal `%` into the file instead of expanding the variable on the spot, so the paths resolve fresh each time the launcher runs.
+Then I verify the launcher resolves where I expect:
+
+```cmd
+where dsh-tui
+```
+
+That should print the `...\runtime\cli\bin\dsh-tui.cmd` path. If it prints something else, or nothing, the wrapper is not where `PATH` is looking, and fixing that first saves a confusing round of `dsh-tui` not being recognized.
+
+The wrapper itself does two things. It puts the bundled `node\bin` folder at the front of `PATH` for that session, so the console-native `dsh.cmd` finds the right `node.exe`. Then it hands off to the `.dsh-cli` copy with `--profile pi-tui` and forwards whatever arguments I typed, with the paths resolving fresh each time the launcher runs.
 
 With that in place, daily use is short. I `cd` into a project folder and run:
 
@@ -91,18 +95,42 @@ dsh-tui
 
 Inside the TUI prompt, `/settings` is where the provider and search configuration lives. I add the OpenRouter provider and API key there, then under Web search I select Tavily keyless and local fetch, the same pairing as the desktop app. Then `/model`, singular, and I select `openrouter/free`. That is the whole configuration, and it lives in the database-backed settings, so there is no file to keep in sync by hand.
 
+## Part 4: Windows sandbox permissions
+
+On Windows 11, DSH enforces sandboxing through an ACL restricted-token runner, `@deepseek-ai/dsh-sandbox-windows-acl`. There are three modes, and the right one depends on how much I trust the session.
+
+| Mode | Filesystem and shell access | Approval policy | Best used for |
+| :--- | :--- | :--- | :--- |
+| `read-only` | Reads files anywhere; blocks all file edits and mutating shell writes | Ask on restricted actions | Reviewing codebases, Q&A, and web searches with zero risk of accidental changes |
+| `workspace-write` (default) | Edits files only inside the current working directory and temp folders; confines child shell processes with a Windows ACL restricted token | Ask before out-of-bounds actions | Daily coding, which is why I always `cd` into the project root before running `dsh-tui` |
+| `danger-full-access` | Bypasses the Windows ACL sandbox completely; runs commands with my full Windows user permissions | Never, it auto-approves | Trusted personal projects, or when ACL restrictions such as `0xC0000142` / `STATUS_DLL_INIT_FAILED` block a child console tool under `workspace-write` |
+
+I stay on `workspace-write` for normal work. It is the mode where the `cd` into the project folder actually means something, since that folder becomes the boundary for edits. `read-only` is for looking around a codebase I do not want touched. `danger-full-access` earns its name, so I treat it as an escape hatch for trusted projects and for the specific case where the ACL sandbox stops a console tool from starting at all, not as a daily default.
+
+Switching the persistent default happens inside the TUI. Run `/settings`, go to Permissions / Sandbox, select `read-only`, `workspace-write`, or `danger-full-access`, then start a new session with `/new` or restart `dsh-tui` so the change takes effect.
+
+For a single session, I can override the mode at launch instead:
+
+```cmd
+set DSH_PERMISSION_MODE=read-only
+dsh-tui
+```
+
+That one is handy for a quick review session in a folder where I would otherwise be running with write access.
+
 ## The cheat sheet I actually use
 
 | Task | Command |
 | :--- | :--- |
 | Start the interactive TUI from any project folder | `dsh-tui` |
+| Verify the TUI launcher path | `where dsh-tui` |
 | Switch model inside the TUI | `/model` |
-| Change providers or search inside the TUI | `/settings` |
+| Change providers, search, or sandbox inside the TUI | `/settings` |
 | Install a plugin into the TUI profile | `dsh plugin --profile pi-tui add <plugin-name>` |
 | Install a plugin into the web profile | `dsh plugin --profile web add <plugin-name>` |
-| Clean up an unused profile | `rmdir /s /q "%USERPROFILE%\.dsh\profiles\dsh-tui"` |
+| Clean up an unused profile | `rmdir /s /q "%USERPROFILE%\.dsh\profiles\<unused-profile>"` |
 
-The cleanup row is worth a word. While sorting out the TUI I created a `dsh-tui` profile that I no longer use, and removing the folder is the whole uninstall for it. The same logic applies to the console CLI itself: deleting `%USERPROFILE%\.dsh-cli` and the `dsh-tui.cmd` wrapper takes the machine back to a plain desktop install, with no system Node left behind to explain.
+The cleanup row is worth a word. While sorting out the TUI I created profiles I no longer use, and removing the profile folder is the whole uninstall for one. The same logic applies to the console CLI itself: deleting `%USERPROFILE%\.dsh-cli` and the `dsh-tui.cmd` wrapper takes the machine back to a plain desktop install, with no system Node left behind to explain.
 
 ## What to watch when versions move
 
