@@ -1,6 +1,6 @@
 +++
 date = '2026-12-19T10:12:40-05:00'
-draft = true
+draft = false
 title = 'From Blog Post to YouTube in One Morning: Reviewing My Muse Video Pipeline'
 tags = ['muse', 'video', 'youtube', 'pipeline']
 
