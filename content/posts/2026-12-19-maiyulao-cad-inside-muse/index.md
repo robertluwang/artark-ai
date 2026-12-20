@@ -1,6 +1,6 @@
 +++
 date = '2026-12-19T22:52:00-05:00'
-draft = true
+draft = false
 title = 'Maiyulao CAD Inside Muse: DWG Rendering Without AutoCAD'
 tags = ['cad', 'dwg', 'muse', 'skills']
 
