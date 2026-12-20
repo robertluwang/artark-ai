@@ -1,6 +1,6 @@
 +++
 date = '2026-12-20T02:00:01-05:00'
-draft = true
+draft = false
 title = 'Sliders Instead of Prompts: A 3D Parameter-Controls Proof of Concept in Muse'
 tags = ['muse', 'threejs', 'blender', '3d', 'tokens']
 
