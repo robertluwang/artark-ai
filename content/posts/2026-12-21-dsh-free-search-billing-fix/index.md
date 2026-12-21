@@ -1,6 +1,6 @@
 +++
 date = '2026-12-21T10:55:06-05:00'
-draft = true
+draft = false
 title = 'My Free DSH Setup Billed Me $3.99: Fixing Web Search on Windows'
 tags = ['deepseek', 'windows', 'openrouter', 'tavily', 'free-models']
 
