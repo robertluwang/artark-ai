@@ -1,6 +1,6 @@
 +++
 date = '2026-12-21T11:17:11-05:00'
-draft = true
+draft = false
 title = 'Claude Code on WSL2 with OpenRouter (DeepSeek V4 Flash) and Tavily Web Search'
 tags = ['claude-code', 'wsl2', 'openrouter', 'deepseek', 'tavily']
 
