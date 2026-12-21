@@ -1,6 +1,6 @@
 +++
 date = '2026-12-21T04:38:34-05:00'
-draft = true
+draft = false
 title = 'I Demoed OpenMontage, Borrowed Its Best Ideas, and Sent a Muse Adapter PR'
 tags = ['muse', 'video', 'open-source', 'ai-agents']
 
