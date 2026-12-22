@@ -25,7 +25,10 @@ jobs:
       - name: Setup Hugo
         uses: peaceiris/actions-hugo@v3
         with:
-          hugo-version: 'latest'
+          # Pinned: Hugo 0.173.0 (2026-12-22) removed .Language.LanguageDirection/
+          # LanguageCode, which the pinned PaperMod theme still uses; build fails.
+          # Unpin after updating the theme submodule.
+          hugo-version: '0.172.4'
           extended: true
       - name: Validate posts
         run: bash ./scripts/check-posts.sh
