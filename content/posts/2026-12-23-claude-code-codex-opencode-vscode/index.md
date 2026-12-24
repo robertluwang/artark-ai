@@ -1,16 +1,14 @@
 +++
 date = '2026-12-23T19:11:03-05:00'
 draft = false
-title = 'Claude Code, Codex, and OpenCode in VS Code: How All Three Fit Together'
+title = 'Architecture Overview: How All Three Fit Together in VS Code'
 tags = ['claude-code', 'codex', 'opencode', 'vscode', 'openrouter']
 
 [params.cover]
   image = "banner.jpg"
-  alt = "Claude Code, Codex, and OpenCode in VS Code: How All Three Fit Together"
+  alt = "Architecture Overview: How All Three Fit Together in VS Code"
   relative = true
 +++
-
-## Architecture Overview: How All Three Fit Together in VS Code
 
 All three tools treat **VS Code as a frontend** over a shared CLI configuration on disk. If you configure them once in your home directory, both the terminal CLI and the VS Code extension stay in sync.
 
