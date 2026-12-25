@@ -1,6 +1,6 @@
 +++
 date = '2026-12-25T09:15:01-05:00'
-draft = true
+draft = false
 title = 'Video as Code on Muse: My Workflow and Skills, Reviewed'
 tags = ['muse', 'video', 'remotion', 'hyperframes', 'blender']
 
