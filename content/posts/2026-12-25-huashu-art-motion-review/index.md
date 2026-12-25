@@ -1,6 +1,6 @@
 +++
 date = '2026-12-25T11:11:08-05:00'
-draft = true
+draft = false
 title = 'huashu-art-motion Reviewed: Art Direction for Explainer Video'
 tags = ['claude-code', 'video', 'animation', 'design', 'skills']
 
