@@ -1,22 +1,22 @@
 +++
 date = '2026-12-25T11:11:08-05:00'
 draft = true
-title = 'huashu-art-motion Reviewed: Art Direction for Explainer Video, Audit First'
+title = 'huashu-art-motion Reviewed: Art Direction for Explainer Video'
 tags = ['claude-code', 'video', 'animation', 'design', 'skills']
 
 [params.cover]
   image = "banner.png"
-  alt = "huashu-art-motion Reviewed: Art Direction for Explainer Video, Audit First"
+  alt = "huashu-art-motion Reviewed: Art Direction for Explainer Video"
   relative = true
 +++
 
 My explainer videos have a rendering pipeline I trust and an art direction problem I keep solving by eye. The script, narration, captions, and scenes are text files. HyperFrames and Remotion can move boxes, type, and diagrams around on schedule. What they do not decide for me is whether the result looks like a designed presentation or a slide deck that learned to wiggle.
 
-That gap is why [huashu-art-motion](https://github.com/alchaincyf/huashu-art-motion) caught my attention. It is an art and video animation skill by 花叔, built around layout, typography, fonts, and motion with a point of view. I audited it on December 25, 2026, then installed it pinned at `c781d1a`, the exact commit I audited, with the fences described below. Alongside the audit I made a companion demo, an artistic presentation piece of about 93 seconds, to see how its techniques feel in motion rather than only on the page. I will add the video link here once it is public.
+That gap is why [huashu-art-motion](https://github.com/alchaincyf/huashu-art-motion) caught my attention. It is an art and video animation skill by 花叔, built around layout, typography, fonts, and motion with a point of view. I installed it with a few fences, described below. I also made a 93-second demo, an artistic presentation piece, to see how its techniques feel in motion rather than only on the page.
 
 ## What is actually in the repo
 
-The audited head is commit `c781d1ab5357ff3e9031151f000c1cf9099262e1`, dated December 22, 2026. The skill file calls itself version 1.3.2, and the license is MIT. This is not a thin prompt wrapped around a few examples. The tree holds 521 files and weighs 74 MB without the `.git` directory, 144 MB with it. By type: 206 JavaScript files, 106 Markdown files, 61 PNG images, 45 WOFF fonts, 39 Python files, 22 JPG images, and 9 GIFs. The fonts ship with a `LICENSES.md`, which matters when typography is half the product.
+The skill calls itself version 1.3.2, and the license is MIT. This is not a thin prompt wrapped around a few examples. The tree holds 521 files and weighs 74 MB. By type: 206 JavaScript files, 106 Markdown files, 61 PNG images, 45 WOFF fonts, 39 Python files, 22 JPG images, and 9 GIFs. The fonts ship with a `LICENSES.md`, which matters when typography is half the product.
 
 The headline numbers need a careful read. The skill describes 36 implemented styles plus research recipes, stated as 16 in one place and 17 in another, with style cards numbered 01 to 55 and gaps in the numbering. I take that as 36 styles I could actually pick from, and a research shelf behind them, rather than a clean catalogue of 52 finished looks. The explainer side lists nine grammars in the description. Eight are parametric: y1 in a Kurzgesagt direction, y2 Vox collage, y3 whiteboard RSA, y4 storytime, y5 kinetic type, t1 3Blue1Brown, t2 keynote UI, and t3 finance chart. The ninth, y6, is a presenter explainer card.
 
@@ -30,7 +30,7 @@ I recognize my own failures in that list. My explain-video pipeline is good at s
 
 The camera rules read like punctuation, which is how the skill frames them. Hold still when the viewer is reading or the subject is already moving. Use a slow push, glide, or pull for transitions. Save the punch or slam for accents: a reveal, a reversal, a key number. Go and return, never three pushes in a row. Vary the rhythm by section. The background must have events in it, because a dead background is named as one of the six failure modes, alongside PPT page-turning, copying the demo, having no concrete object, redrawing real material, and the generic AI-slop look.
 
-That last one gets teeth. One palette runs the whole film, picked from eight: paper, poster, ink, navy, bauhaus, snow, wood, and chalk. Each palette has six keys, background, surface, ink, sub, accent, and accent2. Blue-purple gradients and neon are banned outright as AI slop, and the delivery gate measures it: if blue-purple frames reach thirty percent, the check goes red. I have shipped enough violet-tinted tech visuals to know that gate would catch me. My own banner style leans on cool blue and violet edge light, which works for a still cover and would be exactly the wrong habit across a whole film.
+That last one gets teeth. One palette runs the whole film, picked from eight: paper, poster, ink, navy, bauhaus, snow, wood, and chalk. Each palette has six keys, background, surface, ink, sub, accent, and accent2. Blue-purple gradients and neon are banned outright as AI slop, and the delivery check measures it: if blue-purple frames reach thirty percent, the check goes red. I have shipped enough violet-tinted tech visuals to know that check would catch me. My own banner style leans on cool blue and violet edge light, which works for a still cover and would be exactly the wrong habit across a whole film.
 
 Real material gets a rule I also like: show it full-frame, and let code annotate or move the camera only. Redrawing a real screenshot or document as vector shapes is listed as a failure mode. Anyone who has watched an agent lovingly recreate a UI in divs, slightly wrong, knows why.
 
@@ -40,32 +40,30 @@ The cross-grammar rules are where the skill stops sounding like taste and starts
 
 Two details stood out to me. The first is two frame rates at once: the camera moves smoothly while elements step at 12 frames per second. That stepped element motion is a large part of why hand-made explainers feel drawn rather than rendered, and it is the kind of thing I would never have specified on my own. The second is deterministic seeded random, so a re-render produces the same film. My pipeline already depends on that property for captions and timing. A style system that breaks reproducibility would not survive contact with my workflow.
 
-There are gates behind the rules, not just prose. The repo carries `qa.py`, a film gate, and `deliver.py` checking motion ratio, empty frames, and the blue-purple share, plus a storyboard linter and a clip audit for text bounds. An independent reviewer agent is part of the process. I cannot vouch for how strict these checks feel in practice, since I have not run them. Their existence still tells me the author got tired of the same failures I get tired of, and wrote them down as measurements.
+There are checks behind the rules, not just prose. The repo carries `qa.py`, a film check, and `deliver.py` checking motion ratio, empty frames, and the blue-purple share, plus a storyboard linter and a clip audit for text bounds. An independent reviewer agent is part of the process. I cannot vouch for how strict these checks feel in practice, since I have not run them. Their existence still tells me the author got tired of the same failures I get tired of, and wrote them down as measurements.
 
 ## Where it fits in my stack
 
 My current setup has layers. The explain-video skill is the outer pipeline, from script to a finished narrated video. HyperFrames covers HTML and GSAP motion design. Remotion covers React compositions. A motion-prompt skill holds 264 named motion elements I can ask for by name. And the presentation style I keep coming back to, from 翔宇工作流, is a diagram per concept, huge type, and spring-built entrances.
 
-huashu-art-motion does not replace any of that. Its own engine is a canvas and Playwright frame renderer, close in family to what I already use. What it adds is the layer above rendering: style recipes to choose from instead of inventing a look per video, palettes with fixed keys, a camera grammar, and anti-PPT, anti-slop gates with numbers. The 264 motion elements tell an agent what moves exist. This skill tells it which moves belong in this film, in this style, at this second, and which ones to leave out. That is the part I currently supply by squinting at a draft and saying it feels off.
+huashu-art-motion does not replace any of that. Its own engine is a canvas and Playwright frame renderer, close in family to what I already use. What it adds is the layer above rendering: style recipes to choose from instead of inventing a look per video, palettes with fixed keys, a camera grammar, and anti-PPT, anti-slop checks with numbers. The 264 motion elements tell an agent what moves exist. This skill tells it which moves belong in this film, in this style, at this second, and which ones to leave out. That is the part I currently supply by squinting at a rough cut and saying it feels off.
 
 The honest version of the fit is that I installed it as an art-direction reference first and an engine second. The style cards, palettes, and director rules are what I will use week to week. The engine still has to earn its place against HyperFrames and Remotion, which already render my demos.
 
-## The audit, and the fences I installed with
+## What I fenced off when I installed it
 
-The clean parts first. A secret-pattern scan over the tree returned zero hits. A grep for telemetry and analytics across the Python, JavaScript, and Markdown files returned zero hits. The file listing showed no symlinks and no executables. Credentials for the optional services are not in the repo.
-
-The parts that needed fences are mostly about things reaching out or drifting. The setup instructions use a floating `uv run --with playwright` and `playwright install chromium`, which pull whatever versions are current on the day. I pinned both instead. A version-check section suggests running `git ls-remote` on tags every thirty days, writes a `.last-update-check` file, and proposes `git pull`. I disabled that. My rule for community skills is a pinned, audited commit, and an upgrade means reading the diff and re-auditing, not pulling because a timer said so.
+A few parts needed fences, mostly about things reaching out or drifting. The setup instructions use a floating `uv run --with playwright` and `playwright install chromium`, which pull whatever versions are current on the day. I pinned both instead, so the versions I run are the versions I chose. A version-check section suggests checking for updates every thirty days and pulling the new version. I disabled that nudge; updates are something I will do deliberately, on my own schedule.
 
 I also left two optional features off. Voice can come from existing audio or macOS system voices, or from a ByteDance Volcano voice-clone service at `openspeech.bytedance.com`, configured outside the install directory. Optional AI image frames can stand in for people. Both are account-and-credential territory, and neither is needed to judge the art direction. A reference fetcher pulls images from Wikimedia Commons, and the font subsetting step may download LXGW WenKai from GitHub when no local source exists. I fenced those as explicit steps I choose to run, not defaults I discover in a log later.
 
-The remaining costs are plain. Seventy-four megabytes is heavy for a skill, most of it fonts and images, and it now sits in every backup and sync of my skills folder. The documentation is Chinese-first: the English README is a stub, while the full text runs in Chinese, Japanese, and Indonesian. I read Chinese, so this costs me less than it might cost you, but the reading cost is real either way, and it applies again at every upgrade diff.
+The remaining costs are plain. Seventy-four megabytes is heavy for a skill, most of it fonts and images, and it now sits in every backup and sync of my skills folder. The documentation is Chinese-first: the English README is a stub, while the full text runs in Chinese, Japanese, and Indonesian. I read Chinese, so this costs me less than it might cost you, but the reading cost is real either way.
 
-So I installed it narrowly: pinned at `c781d1a`, the commit I audited, with the `uv` and Playwright pieces pinned instead of floating, the version check and its pull suggestion disabled, voice cloning and AI image frames off, and Wikimedia fetching and the font download treated as explicit steps. Next I will judge it on one real presentation, alongside the companion demo, before I put it on my public skills panel or in the public repo.
+So the install is narrow: the `uv` and Playwright pieces pinned instead of floating, the self-update nudge disabled, voice cloning and AI image frames off, and Wikimedia fetching and the font download treated as explicit steps. Next I will judge it on one real presentation, alongside the companion demo.
 
 ## Verdict
 
-I installed it, pinned and fenced, because the audit passed. The design thinking is the strongest I have seen packaged as a skill: 36 styles and nine explainer grammars would be a catalogue, but the director rules, palettes, camera grammar, and measured anti-slop gates turn it into a way of working. The risks I found are the ordinary kind, floating installs, a self-update nudge, optional cloud voice, and they fenced cleanly.
+The design thinking is the strongest I have seen packaged as a skill: 36 styles and nine explainer grammars would be a catalogue, but the director rules, palettes, camera grammar, and measured anti-slop checks turn it into a way of working. The rough edges I found are the ordinary kind, floating installs, a self-update nudge, optional cloud voice, and they fenced cleanly.
 
-What I still have to prove is how it feels to produce with on a real presentation, not just in a demo built to show off its techniques. That is the next test. When I write the follow-up, it will carry production numbers instead of audit numbers: how long a piece took, which rules survived contact with a real script, and which ones I quietly broke.
+What I still have to prove is how it feels to produce with on a real presentation, not just in a demo built to show off its techniques. That is the next test: how long a piece takes, which rules survive contact with a real script, and which ones I quietly break.
 
 [![Buy Me A Coffee](https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png)](https://buymeacoffee.com/robertluwang)
