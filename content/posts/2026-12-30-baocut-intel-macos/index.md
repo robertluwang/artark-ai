@@ -1,6 +1,6 @@
 +++
 date = '2026-12-30T00:23:00-05:00'
-draft = true
+draft = false
 title = 'Build BaoCut on an Intel Mac, Step by Step'
 tags = ['baocut', 'macos', 'intel', 'video-editing', 'ffmpeg']
 
