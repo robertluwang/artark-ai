@@ -1,6 +1,6 @@
 +++
 date = '2026-12-29T19:24:57-05:00'
-draft = true
+draft = false
 title = 'Set Up the Pi Agent on macOS, Step by Step'
 tags = ['pi', 'macos', 'openrouter', 'tavily', 'mcp', 'coding-agent']
 
