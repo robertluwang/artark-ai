@@ -55,17 +55,17 @@ A session is one conversation with the agent. Pi saves it as a `.jsonl` file und
 
 ## Step 3: Connect OpenRouter
 
-Create an API key in your OpenRouter account, then put it in your shell profile. macOS uses zsh by default, so the file is `~/.zshrc`:
+Create an API key in your OpenRouter account, then put it in your shell profile. macOS uses zsh by default, so the file is `~/.bashrc`:
 
 ```bash
-# ~/.zshrc
+# ~/.bashrc
 export OPENROUTER_API_KEY="sk-or-v1-your-key"
 ```
 
 Replace `sk-or-v1-your-key` with your real key, then reload the profile in your current terminal:
 
 ```bash
-source ~/.zshrc
+source ~/.bashrc
 ```
 
 Check the key is set without printing it on screen:
@@ -134,11 +134,11 @@ A coding agent with no web access answers from memory, and memory goes stale. MC
 Create a key at [app.tavily.com](https://app.tavily.com/) and export it the same way as the OpenRouter key:
 
 ```bash
-# ~/.zshrc
+# ~/.bashrc
 export TAVILY_API_KEY="tvly-your-key"
 ```
 
-Reload with `source ~/.zshrc`, then register Tavily's remote MCP server:
+Reload with `source ~/.bashrc`, then register Tavily's remote MCP server:
 
 ```bash
 pi mcp add tavily --url https://mcp.tavily.com/mcp --bearer-token-env-var TAVILY_API_KEY
@@ -211,7 +211,7 @@ One safety note on MCP. A user-level server in `~/.pi/agent/mcp.json` is availab
 
 ## When something does not work
 
-An empty model picker almost always means the launching shell has no key. Run `source ~/.zshrc`, then the `[ -n "$OPENROUTER_API_KEY" ]` check from Step 3, and start Pi again from that same terminal.
+An empty model picker almost always means the launching shell has no key. Run `source ~/.bashrc`, then the `[ -n "$OPENROUTER_API_KEY" ]` check from Step 3, and start Pi again from that same terminal.
 
 If Tavily will not connect, run `pi mcp list` and read the error it prints for that server. Then check `~/.pi/agent/mcp.log`, where Pi appends server logs. The common cause is the `${TAVILY_API_KEY}` placeholder resolving to nothing because the variable is not exported in the shell that launched Pi. Note that `pi mcp list` exits with code 1 when any entry is invalid or a server is down, even though it still prints each server's state. Exit code 1 alone does not mean the command failed to run.
 
