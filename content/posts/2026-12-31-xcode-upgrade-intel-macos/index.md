@@ -1,6 +1,6 @@
 +++
 date = '2026-12-31T08:01:20-05:00'
-draft = true
+draft = false
 title = 'Upgrade Xcode on an Intel Mac, Step by Step'
 tags = ['xcode', 'macos', 'intel-mac', 'ios-simulator', 'developer-tools']
 
