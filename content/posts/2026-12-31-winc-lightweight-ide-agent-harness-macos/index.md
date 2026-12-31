@@ -1,6 +1,6 @@
 +++
 date = '2026-12-31T18:30:33-05:00'
-draft = true
+draft = false
 title = 'Winc on macOS: A Lightweight IDE Plus an Agent Harness, Step by Step'
 tags = ['winc', 'macos', 'agent-harness', 'acp', 'opencode']
 
