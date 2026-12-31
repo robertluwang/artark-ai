@@ -1,6 +1,6 @@
 +++
 date = '2026-12-31T17:26:39-05:00'
-draft = true
+draft = false
 title = 'Launch Codex, Claude Code, and OpenCode from Winc, Step by Step'
 tags = ['winc', 'macos', 'codex', 'claude-code', 'opencode']
 
