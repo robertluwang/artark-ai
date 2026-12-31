@@ -1,6 +1,6 @@
 +++
 date = '2026-12-31T09:09:42-05:00'
-draft = true
+draft = false
 title = 'Move an External SSD from exFAT to APFS, Step by Step'
 tags = ['macos', 'apfs', 'external-ssd', 'samsung-t9', 'backup']
 
