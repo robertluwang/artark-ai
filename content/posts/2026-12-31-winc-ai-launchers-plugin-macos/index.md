@@ -61,8 +61,8 @@ Save this as `plugin.json` in the folder:
         "key": "codexDefaultProfile",
         "type": "choice",
         "title": "Codex default profile",
-        "options": ["deepseek", "default", "openrouter"],
-        "default": "deepseek"
+        "options": ["default", "openrouter"],
+        "default": "openrouter"
       },
       {
         "key": "claudeBinary",
@@ -82,7 +82,7 @@ Save this as `plugin.json` in the folder:
         "key": "codexProfile",
         "type": "choice",
         "title": "Select Codex profile",
-        "options": ["deepseek", "default", "openrouter"],
+        "options": ["default", "openrouter"],
         "default": "${setting:codexDefaultProfile}"
       }
     ],
@@ -142,7 +142,7 @@ In `settings` and `inputs`, the identifier field is `key`, not `id`, and the pic
 
 In `buttons`, the allowed keys are `command`, `where`, `title`, `icon`, and `when`. I use `"where": "toolbar"` and `title`. The names `id`, `label`, `location`, and `tooltip` do not belong there.
 
-One name to adjust to your own setup: `deepseek`. It has to match a real profile file in your Codex config, for example `~/.codex/deepseek.config.toml`, which `codex --profile deepseek` loads. Change the `options` and `default` values in both `settings` and `inputs` to the profile names you actually use, or the picker will offer a profile that does not exist.
+One name to adjust to your own setup: `openrouter`. It has to match a real profile file in your Codex config, for example `~/.codex/openrouter.config.toml`, which `codex --profile openrouter` loads. The `default` option is the base `~/.codex/config.toml`; no `default.config.toml` is needed, because Codex silently falls back to the base config when a profile file is missing. Change the `options` and `default` values in both `settings` and `inputs` to the profile names you actually use.
 
 Check: `plugin.json` parses as JSON and the profile names match files under `~/.codex/`.
 
@@ -220,7 +220,7 @@ The rule that matters: enable either `ai-launchers` or `codex-launcher`, not bot
 
 Most failures I hit map to one line each. `missing required field "winc"` means adding `"winc": ">=0.1.0"` at the top level. An unknown key error for `author`, `id`, or `label` means removing `author`, renaming `id` to `key` in `settings` and `inputs`, renaming `prompt` to `title` in `inputs`, and using `command`, `where`, and `title` in `buttons`. A complaint that command and dialog ids can't contain a dot means replacing dots with hyphens. `missing required field "in"` means `"in": "terminal"` instead of `"output": "terminal"`.
 
-Two more. If `requires` must be an object, remove `"requires": ["process"]` from the command. If the command isn't a single program call, remove `"shell": true` and keep `"permissions": ["process"]` at the top level. A `Couldn't start "/bin/bash"` error ending in `os error 2` points at `cwd`: change `"${workspaceFolder}"` to `"."`. And `codex: command not found` on a GUI launch sends me back to Step 4 and the wrapper script. A profile that is not found, or the wrong model loading, means the `options` and `default` values do not match the actual profile file names in `~/.codex/<profile>.config.toml`.
+Two more. If `requires` must be an object, remove `"requires": ["process"]` from the command. If the command isn't a single program call, remove `"shell": true` and keep `"permissions": ["process"]` at the top level. A `Couldn't start "/bin/bash"` error ending in `os error 2` points at `cwd`: change `"${workspaceFolder}"` to `"."`. And `codex: command not found` on a GUI launch sends me back to Step 4 and the wrapper script. A profile that silently loads the default model means the `options` values do not match the actual profile file names in `~/.codex/<profile>.config.toml`; a missing profile file falls back to the base config without an error.
 
 That is the whole plugin. Three files, one permission, three buttons, and my agents open where my code already is, with their real terminals and every TUI command working.
 
