@@ -1,6 +1,6 @@
 +++
 date = '2027-01-01T16:09:21-05:00'
-draft = true
+draft = false
 title = 'Eight AI Agents from One Winc Toolbar Button, Step by Step'
 tags = ['winc', 'macos', 'codex', 'grok', 'ai-agents']
 
