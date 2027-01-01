@@ -138,7 +138,7 @@ winc plugin pack plugins/ai-launchers
 
 Publishing an update is then a version bump in `plugin.json`, a `CHANGELOG.md` entry, a push to the `winc-plugins` repo, and updating the version and commit in the registry registration file. The plugin is MIT licensed, so take it and adapt the agent list to your own rotation. Swapping an agent is mostly a settings entry, a command entry, and a Run button in the dialog.
 
-I still use the earlier three-button setup in my head as the simple version, and I wrote that build up in [Launch Codex, Claude Code, and OpenCode from Winc, Step by Step](https://robertluwang.github.io/artark-ai/posts/2026-12-31-winc-ai-launchers-plugin-macos/). For how Winc itself fits into my setup as a lightweight IDE plus agent harness, see [Winc on macOS: A Lightweight IDE Plus an Agent Harness, Step by Step](https://robertluwang.github.io/artark-ai/posts/2026-12-31-winc-lightweight-ide-agent-harness-macos/). Eight agents from one button, each in its real TUI, with the profile chosen at launch: that is the version I open every day now.
+The earlier three-button build is documented in [Launch Codex, Claude Code, and OpenCode from Winc, Step by Step](https://robertluwang.github.io/artark-ai/posts/2026-12-31-winc-ai-launchers-plugin-macos/), and how Winc itself fits into my setup as a lightweight IDE plus agent harness is in [Winc on macOS: A Lightweight IDE Plus an Agent Harness, Step by Step](https://robertluwang.github.io/artark-ai/posts/2026-12-31-winc-lightweight-ide-agent-harness-macos/). In my Winc now, I only keep the ai-launchers plugin: one button to launch eight agents, each in its real TUI, with the profile chosen at launch.
 
 ## References
 
