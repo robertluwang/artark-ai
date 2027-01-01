@@ -72,11 +72,13 @@ My CLIs stay where they always were, mostly in `~/.local/bin`: Codex, Claude Cod
 
 Models and keys follow the same rule: they live with the agent, not the panel. The model, thinking, and mode dropdowns beside Send come from what the selected ACP agent reports; the plugin only remembers my choice. The plugin never stores API keys. Its three key-file settings, for Anthropic, OpenAI, and Gemini, point at files containing only a key, and at agent start it passes `ANTHROPIC_API_KEY`, `CODEX_API_KEY`, or `GEMINI_API_KEY` to that agent process. With no Claude key file set, it passes `ANTHROPIC_API_KEY` empty on purpose, so a stray environment key is not picked up by accident. I have none of the three configured.
 
-OpenRouter is not a `winc.agent` provider, and this is where people go looking in the wrong place. To use OpenRouter with Codex, I configure the Codex CLI itself. My `~/.codex/deepseek.config.toml` selects `model_provider = "openrouter"`, `model = "deepseek/deepseek-v4-flash"`, and `env_key = "OPENROUTER_API_KEY"`, and I launch it with:
+OpenRouter is not a `winc.agent` provider, and this is where people go looking in the wrong place. To use OpenRouter with Codex, I configure the Codex CLI itself. My `~/.codex/openrouter.config.toml` selects `model_provider = "openrouter"`, `model = "deepseek/deepseek-v4-flash"`, and `env_key = "OPENROUTER_API_KEY"`, and I launch it with:
 
 ```bash
-codex --profile deepseek
+codex --profile openrouter
 ```
+
+The `default` profile needs no file: `codex --profile default` reads `~/.codex/config.toml`, and a missing profile file falls back to the base config without an error.
 
 The other CLIs keep their own provider config the same way, under `~/.config/opencode/`, in `~/.claude/settings.json`, and so on. The panel simply inherits what those programs do.
 
@@ -128,11 +130,11 @@ Plugins follow the directory layout from Step 2: a declarative `plugin.json` wit
 
 One security note I keep in mind. `winc.agent` holds approved `file` scope `all`, `edit`, `terminals`, and `process` permissions, and agents run commands under my user account. I only connect agents and CLIs I trust, I never put keys in `config.json` or plugin JSON, and I remember that session data can contain prompts and paths.
 
-Check: open a terminal split, run `codex --profile deepseek`, and confirm the full TUI comes up inside Winc, pickers and all.
+Check: open a terminal split, run `codex --profile openrouter`, and confirm the full TUI comes up inside Winc, pickers and all.
 
 ## When something does not start
 
-Most failures map to one line each. `winc: command not found` means using `/Applications/winc.app/Contents/MacOS/winc` or installing the shell command from inside Winc, since Dock launches do not read `~/.bashrc`. An agent failing after a Dock launch means starting Winc with `winc .` from a terminal, or a wrapper script in `~/.winc/` that sets up `PATH`. A Codex profile failure usually means the file name: mine is `~/.codex/deepseek.config.toml`, after renaming the old `deekseek` spelling. A missing panel means checking the `plugins.active` map, then restarting. A broken MCP server means checking `~/.config/winc-agent/mcp.json` and using Reconnect. A validation error means `winc plugin check` on the folder, and its `winc` constraint against app 0.4.0.
+Most failures map to one line each. `winc: command not found` means using `/Applications/winc.app/Contents/MacOS/winc` or installing the shell command from inside Winc, since Dock launches do not read `~/.bashrc`. An agent failing after a Dock launch means starting Winc with `winc .` from a terminal, or a wrapper script in `~/.winc/` that sets up `PATH`. A wrong Codex model usually means the profile name does not match a file: mine is `~/.codex/openrouter.config.toml`, selected with `--profile openrouter`; a missing profile file silently falls back to the base config. A missing panel means checking the `plugins.active` map, then restarting. A broken MCP server means checking `~/.config/winc-agent/mcp.json` and using Reconnect. A validation error means `winc plugin check` on the folder, and its `winc` constraint against app 0.4.0.
 
 That is the whole harness. A light editor that stays out of the way, an ACP panel when I want review and structure, real terminals when I want the agents exactly as they are, and my existing CLI logins and configs doing the heavy lifting underneath.
 
